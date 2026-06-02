@@ -8,6 +8,8 @@ import type { UpdateTaskDTO } from '../dto/UpdateTaskDTO.js';
 import type { TaskDTO, DueReminderDTO } from '../dto/TaskDTO.js';
 import type { TaskFilterDTO } from '../dto/TaskFilterDTO.js';
 import { TaskMapper } from '../mapper/TaskMapper.js';
+import { FilterMapper } from '../mapper/FilterMapper.js';
+import { DomainFactory } from '../factory/DomainFactory.js';
 
 /**
  * Application service for task use-cases.
@@ -27,7 +29,8 @@ export class TaskApplicationService {
     const listId = new TaskListId(dto.taskListId);
     const taskList = this.getListOrThrow(listId);
 
-    const { name, description } = TaskMapper.toDomainValues(dto);
+    const name = DomainFactory.toTaskName(dto.name);
+    const description = DomainFactory.toDescription(dto.description);
     const now = this.timeProvider.now();
     const taskId = new TaskId(this.idGenerator.generate());
 
@@ -120,7 +123,7 @@ export class TaskApplicationService {
   listTasks(filter?: TaskFilterDTO): TaskDTO[] {
     const taskList = this.getDefaultList();
     const { filter: domainFilter, sort } = filter
-      ? TaskMapper.toFilter(filter)
+      ? FilterMapper.toDomainFilter(filter)
       : {};
     return taskList.findTasks(domainFilter, sort).map(TaskMapper.toDTO);
   }
